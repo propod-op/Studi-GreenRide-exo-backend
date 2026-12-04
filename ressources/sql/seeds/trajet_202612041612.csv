@@ -1,0 +1,4 @@
+"id","conducteur_id","vehicule_id","ville_depart","ville_arrivee","date_trajet","heure_depart","places_disponibles","prix_par_place","statut"
+1,1,1,"78100","45770",2026-12-04 16:04:27.535,2026-12-04 16:04:30.104,4,4.00,OUVERT
+3,2,2,"45520","78100",2026-12-04 16:05:06.165,2026-12-04 16:05:09.268,4,4.00,OUVERT
+4,3,3,"45770","29770",2026-12-04 16:05:55.524,2026-12-04 16:05:57.801,7,3.00,OUVERT

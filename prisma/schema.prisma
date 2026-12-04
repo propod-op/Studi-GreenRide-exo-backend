@@ -1,0 +1,110 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Un conducteur possède un ou plusieurs véhicules. Un véhicule appartient à un seul conducteur.
+// Un conducteur propose des trajets avec l'un de ses véhicules. 
+// Un trajet est proposé par un seul conducteur avec un seul véhicule.
+// penser à recalculer la note moyenne et l'enregistrer ici
+
+model Conducteur {
+  id              Int        @id @default(autoincrement())
+  nom             String     @db.VarChar(100)
+  prenom          String     @db.VarChar(100)
+  email           String     @unique @db.VarChar(100)
+  telephone       String?
+  dateInscription DateTime   @default(now()) @map("date_inscription")
+  noteMoyenne     Int        @map("note_moyenne")
+  vehicules       Vehicule[]
+  trajets         Trajet[]
+
+  @@map("conducteur")
+}
+
+model Vehicule {
+  id              Int        @id @default(autoincrement())
+  conducteurId    Int        @map("conducteur_id")
+  marque          String     @db.VarChar(100)
+  modele          String     @db.VarChar(100)
+  immatriculation String     @db.VarChar(9)
+  nombrePlaces    Int        @map("nombre_places")
+  critair         Int        @map("critair")
+  conducteur      Conducteur @relation(fields: [conducteurId], references: [id])
+  trajets         Trajet[]
+
+  @@map("vehicule")
+}
+
+// Un conducteur propose des trajets avec l'un de ses véhicules.
+// Un trajet est proposé par un seul conducteur avec un seul véhicule.
+model Trajet {
+  id                Int          @id @default(autoincrement())
+  conducteurId      Int          @map("conducteur_id")
+  vehiculeId        Int          @map("vehicule_id")
+  villeDepart       String       @db.VarChar(100) @map("ville_depart")
+  villeArrivee      String       @db.VarChar(100) @map("ville_arrivee")
+  dateTrajet        DateTime     @map("date_trajet")
+  heureDepart       DateTime     @map("heure_depart")
+  placesDisponibles Int          @map("places_disponibles")
+  prixParPlace      Decimal      @map("prix_par_place") @db.Decimal(10, 2)
+  statut            StatutTrajet @default(OUVERT) @map("statut")
+
+  vehicule     Vehicule      @relation(fields: [vehiculeId], references: [id])
+  conducteur   Conducteur    @relation(fields: [conducteurId], references: [id])
+  //dateCreation            DateTime      @default(now()) @map("date_creation")
+  reservations Reservation[]
+  @@map("trajet")
+}
+
+enum StatutTrajet {
+  OUVERT
+  COMPLET
+  ANNULE
+  TERMINE
+
+  @@map("statut_trajet")
+}
+
+model Reservation {
+  id         Int @id @default(autoincrement())
+  trajetId   Int @map("trajet_id")
+  passagerId Int @map("passager_id")
+
+  dateReservation       DateTime          @default(now())
+  nbPlacesReservees     Int               @map("nombre_places_reservees")
+  statut     StatutReservation @default(EN_ATTENTE) @map("statut")
+
+  trajet   Trajet   @relation(fields: [trajetId], references: [id])
+  passager Passager @relation(fields: [passagerId], references: [id])
+  @@map("reservation")
+}
+
+enum StatutReservation {
+  CONFIRMEE
+  ANNULEE
+  EN_ATTENTE
+
+  @@map("statut_reservation")
+}
+
+model Passager {
+  id              Int           @id @default(autoincrement())
+  nom             String        @db.VarChar(100)
+  prenom          String        @db.VarChar(100)
+  email           String        @unique @db.VarChar(100)
+  telephone       String?
+  dateInscription DateTime      @default(now()) @map("date_inscription")
+  reservations    Reservation[]
+  @@map("passager")
+}
